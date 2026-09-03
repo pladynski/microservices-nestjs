@@ -7,26 +7,30 @@ import {
   Param,
   Delete,
   ParseIntPipe,
-  Inject,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
 import { Product } from './entities/product.entity';
-import { ClientProxy } from '@nestjs/microservices';
+import { ProductGraftClient } from './product.graft-client';
 
 @Controller('products')
 export class ProductController {
-  constructor(
-    private readonly productService: ProductService,
-    @Inject('USER_SERVICE') private readonly client: ClientProxy,
-  ) {}
+  private readonly userGraft = new ProductGraftClient();
+
+  constructor(private readonly productService: ProductService) {}
 
   @Post()
   async create(@Body() createProductDto: CreateProductDto): Promise<Product> {
     const product = await this.productService.create(createProductDto);
 
-    this.client.emit<Product>('product_created', product);
+    await this.userGraft.productCreated(
+      product.id,
+      product.name,
+      product.description,
+      product.imagePath,
+      product.likes || 0,
+    );
 
     return product;
   }
@@ -48,14 +52,20 @@ export class ProductController {
   ) {
     const product = await this.productService.update(id, updateProductDto);
 
-    this.client.emit<Product>('product_updated', product);
+    await this.userGraft.productUpdated(
+      product.id,
+      product.name,
+      product.description,
+      product.imagePath,
+      product.likes || 0,
+    );
 
     return product;
   }
 
   @Delete(':id')
   async delete(@Param('id', ParseIntPipe) id: number) {
-    this.client.emit<Product>('product_deleted', id);
+    await this.userGraft.productDeleted(id);
 
     return await this.productService.delete(id);
   }
