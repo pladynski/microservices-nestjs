@@ -10,6 +10,7 @@
     "build": "nest build",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "listen": "nest start --watch --config listener.json",
+    "listen:graft": "npm run build && gg --runtime nodejs --modules ./graft --config ./graft-plugin.json --port ${GG_PORT:-8101} --httpPort ${GG_HTTP_PORT:-8111}",
     "start": "nest start",
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",

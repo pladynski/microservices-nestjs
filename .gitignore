@@ -11,3 +11,9 @@ node_modules
 temp_auto_push.bat
 
 temp_interactive_push.bat
+
+# Graftcode runtime files and the RabbitMQ plugin binary
+.graftcode/
+Binaries/
+_HypertubeNativeErrorLogger_*.txt
+libRabbitmqPlugin.so
