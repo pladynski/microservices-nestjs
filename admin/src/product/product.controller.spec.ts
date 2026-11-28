@@ -16,6 +16,10 @@ describe('ProductController', () => {
     like: jest.fn(),
   };
 
+  const mockClientProxy = {
+    emit: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProductController],
@@ -23,6 +27,10 @@ describe('ProductController', () => {
         {
           provide: ProductService,
           useValue: mockProductService,
+        },
+        {
+          provide: 'USER_SERVICE',
+          useValue: mockClientProxy,
         },
       ],
     }).compile();

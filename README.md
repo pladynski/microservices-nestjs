@@ -103,6 +103,21 @@ This repository contains an example of building microservices using NestJS, Rabb
 | RabbitMQ | 5672  | Message broker |
 | RabbitMQ | 15672 | Management UI  |
 
+## Graftcode version (same RabbitMQ, same queue)
+
+This fork shows the existing admin → RabbitMQ (`user_queue`) → user flow done with [Graftcode](https://graftcode.com). RabbitMQ, `user_queue` and the `USER_SERVICE` client config stay as they are. Graftcode is free to use without an account. Only the Enterprise edition is paid.
+
+- **Consumer:** [Graftcode Gateway](https://github.com/grft-dev/graftcode-gateway/releases) (`gg`) hosts `user/graft/index.js` in place of the `listener.ts` microservice (`npm run listen:graft` in `user/`). Its official [RabbitMQ plugin](https://github.com/grft-dev/graftcode-extensions/releases) consumes `user_queue` and calls `ProductEvents.productCreated` / `productUpdated`, which run the unchanged `ProductController` event handlers.
+- **Producer:** the admin `ProductController` calls those methods through the graft that `gg` generated (`@graft/npm-nestjs-user-service`) instead of `client.emit(...)`. `GraftConfig.setConfig(...)` points the graft at `AMQP_URL` and `user_queue`, so each call is a RabbitMQ message (request/reply, not awaited by the HTTP handler, like `emit`). `client.connect()` still declares `user_queue`. The user service has no `product_deleted` handler (upstream dropped that event), so there is no call for it.
+
+Run it (MySQL, MongoDB and RabbitMQ as above):
+
+1. Put `libRabbitmqPlugin.so` from `rabbitmq-linux-x86_64.tar.gz` (graftcode-extensions release) in `admin/` and `user/`.
+2. In `user/`, run `npm run listen:graft`. `gg` prints the `npm install --registry ... @graft/npm-nestjs-user-service@1.0.0` command; run it in `admin/`.
+3. Start admin with `LD_LIBRARY_PATH=$PWD npm run start` (in `admin/`) and the user API as usual.
+
+Messages wait in `user_queue` when the consumer is down and are handled once it comes back. Diff vs upstream `5fa638f` (`git diff --numstat`): code 2 files +35/−4 (`admin/src/product/product.controller.ts` +13/−4, `user/graft/index.js` +22); all files 9 files +95/−4 (22 of them `admin/package-lock.json` for `hypertube-binaries`).
+
 ## License
 
 Distributed under the MIT License. See `LICENSE` for more information.

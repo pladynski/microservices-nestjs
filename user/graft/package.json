@@ -1,5 +1,6 @@
 {
-  "name": "user-product-graft",
-  "version": "1.0.1",
+  "name": "nestjs-user-service",
+  "version": "1.0.0",
+  "description": "The user service's product event handlers exposed with Graftcode",
   "main": "index.js"
 }
